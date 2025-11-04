@@ -7,12 +7,12 @@ import { useEffect } from 'react'
 
 const TaskInput = ({ onTaskSubmit, children, input, onInputChange }) => {
   return (
-    <form className='todo-input-form' onSubmit={onTaskSubmit}>
-      <label htmlFor="taskInput">{children}</label>
+    <form className='input-form' onSubmit={onTaskSubmit}>
       <input
         type="text"
         id="taskInput"
         onChange={onInputChange}
+        autoComplete= {false}
       />
       <button type="submit" disabled={!input}>Add</button>
     </form>
@@ -33,11 +33,13 @@ const List = ({list, onRemoveItem}) =>{
 const Task =  ({item, onRemoveItem}) =>{
   console.log('Task comp rendered')
   return(
-    <li>
-      <label htmlFor= {`task-${item.taskName}`}>{item.taskName}</label> 
-      <input type='checkbox' id={`task-${item.taskName}`}value = {item.taskName}/>
+    <li className='task-li'>
+      <div>
+        <input type='checkbox' id={`task-${item.taskName}`}value = {item.taskName}/>
+        <label htmlFor= {`task-${item.taskName}`}>{item.taskName}</label> 
+      </div>
       <span>
-        <button onClick={() => {onRemoveItem(item)}}>Remove Task</button>
+        <button className='remove-btn' onClick={() => {onRemoveItem(item)}}>Remove</button>
       </span>
     </li>
   )
@@ -54,11 +56,20 @@ const App = () => {
     setInput(event.target.value)
   }
 
+  const handleInputClearing = ()=>{
+    const formElement = event.target
+    const inputElement = formElement.children[0] //First form child
+    inputElement.value = ""
+  }
+
   const handleTaskSubmit = (event)=>{
-    setTodoList([...todoList,{
+    setTodoList([{
       taskName: input,
       id: Date.now()
-    }])
+    },...todoList])
+
+    handleInputClearing()
+
     event.preventDefault() 
   }
 
@@ -70,15 +81,12 @@ const App = () => {
 
   return (
     <div>
+      <h1 className='primary-header'>Todo App</h1>
       <TaskInput
         input={input}
         onInputChange={handleInputChange}
         onTaskSubmit={handleTaskSubmit}
-      >
-        Enter your task:
-      </TaskInput>
-      <p>Currently Typing: <strong>{input}</strong></p>
-      <hr />
+      ></TaskInput>
 
       <List list = {todoList} onRemoveItem = {handleRemoveItem}></List>
     </div>
