@@ -15,3 +15,4 @@ A regular to do list app that allows the adding and removing of tasks to a to do
 - CSS mehn.
 - A strikethrough on the text when a task is marked as complete
 - Moving completed task to another section
+- Text wrapping long task text
