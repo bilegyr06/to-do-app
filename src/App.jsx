@@ -11,8 +11,9 @@ const TaskInput = ({ onTaskSubmit, children, input, onInputChange }) => {
       <input
         type="text"
         id="taskInput"
+        value={input}
         onChange={onInputChange}
-        autoComplete= {false}
+        autoComplete="off"
       />
       <button type="submit" disabled={!input}>Add</button>
     </form>
@@ -32,20 +33,25 @@ const List = ({list, onRemoveItem}) =>{
 
 const Task =  ({item, onRemoveItem}) =>{
   console.log('task comp rendered')
-  var isClicked = false
+  const [isClicked, setIsClicked] = useState(false)
   const handleTaskCheck = ()=>{
-    isClicked = !isClicked
-    console.log(isClicked)
+    setIsClicked(prev => !prev)
   }
   return(
     <li className='task-li'>
       <div>
-        <input type='checkbox' id={`task-${item.taskName}`}value = {item.taskName} onChange = {handleTaskCheck}/>
+        <input
+          type='checkbox'
+          id={`task-${item.id}`}
+          value={item.taskName}
+          checked={isClicked}
+          onChange={handleTaskCheck}
+        />
         <label
-          htmlFor= {`task-${item.taskName}`}
+          htmlFor= {`task-${item.id}`}
           style={ isClicked? {textDecoration: 'line-through'}: {textDecoration: 'none'}}>
             {item.taskName}
-        </label> 
+        </label>
       </div>
       <span>
         <button className='remove-btn' onClick={() => {onRemoveItem(item)}}>Remove</button>
@@ -67,21 +73,16 @@ const App = () => {
     setInput(event.target.value)
   }
 
-  const handleInputClearing = (event)=>{
-    const formElement = event.target
-    const inputElement = formElement.children[0] //First form child
-    inputElement.value = ""
-  }
-
   const handleTaskSubmit = (event)=>{
-    setTodoList([{
+    event.preventDefault()
+
+    setTodoList([{ 
       taskName: input,
       id: Date.now()
     },...todoList])
 
-    handleInputClearing(event)
-
-    event.preventDefault() 
+    // clear the controlled input
+    setInput('')
   }
 
   const handleRemoveItem = (item)=> {
