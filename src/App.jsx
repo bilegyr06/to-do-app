@@ -5,34 +5,33 @@ import './App.css'
 import { useEffect } from 'react'
 
 
-const TaskInput = ({ onTaskSubmit, children, input, onInputChange }) => {
-  return (
-    <form className='input-form' onSubmit={onTaskSubmit}>
-      <input
-        type="text"
-        id="taskInput"
-        value={input}
-        onChange={onInputChange}
-        autoComplete="off"
-      />
-      <button type="submit" disabled={!input}>Add</button>
-    </form>
-  );
-};
+const TaskInput = ({ onTaskSubmit, input, onInputChange }) =>(
+  <form className='input-form' onSubmit={onTaskSubmit}>
+    <input
+      type="text"
+      id="taskInput"
+      value={input}
+      onChange={onInputChange}
+      autoComplete="off"
+    />
+    <button type="submit" disabled={!input}>Add</button>
+  </form>
+);
 
-const List = ({list, onRemoveItem}) =>{
-  console.log('List comp rendered')
-  return (
+const List = ({list, onRemoveItem}) =>(
+  <>
     <ul>
       {list.map((item) =>
         <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem}></Task>
       )}
     </ul>
-  )
-}
+
+    {/* <TaskCounter></TaskCounter> */}
+  </>
+)
+
 
 const Task =  ({item, onRemoveItem}) =>{
-  console.log('task comp rendered')
   const [isClicked, setIsClicked] = useState(false)
   const handleTaskCheck = ()=>{
     setIsClicked(prev => !prev)
@@ -54,18 +53,15 @@ const Task =  ({item, onRemoveItem}) =>{
         </label>
       </div>
       <span>
-        <button className='remove-btn' onClick={() => {onRemoveItem(item)}}>Remove</button>
+        <button className='remove-btn' onClick={() => {onRemoveItem(item)}}>X</button>
       </span>
     </li>
   )
 }
 
 
-
-
 const App = () => {
   console.log('App running')
-
   const [todoList, setTodoList] = useState([])
 
   const [input, setInput] = useState('')
@@ -85,6 +81,11 @@ const App = () => {
     setInput('')
   }
 
+  // const [totalTasks, setTotalTasks] = useState(0)
+  // useEffect(()=>{
+  //   setTotalTasks(todoList.length())
+  // },[todoList])
+
   const handleRemoveItem = (item)=> {
     const filteredTodoList = todoList.filter((task) => task.id !== item.id)
     setTodoList(filteredTodoList)
@@ -92,7 +93,7 @@ const App = () => {
   
 
   return (
-    <div>
+    <>
       <h1 className='primary-header'>Todo App</h1>
       <TaskInput
         input={input}
@@ -101,7 +102,7 @@ const App = () => {
       ></TaskInput>
 
       <List list = {todoList} onRemoveItem = {handleRemoveItem}></List>
-    </div>
+    </>
   )
 }
 
