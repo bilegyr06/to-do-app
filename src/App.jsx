@@ -18,23 +18,33 @@ const TaskInput = ({ onTaskSubmit, input, onInputChange }) =>(
   </form>
 );
 
-const List = ({list, onRemoveItem}) =>(
+const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskCheck}) =>{
+
+  return(
   <>
     <ul>
       {list.map((item) =>
-        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem}></Task>
+        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onTaskCheck= {onTaskCheck} ></Task>
       )}
     </ul>
 
-    {/* <TaskCounter></TaskCounter> */}
+    <TaskCounter numberOfTasks = {numberOfTasks} completedTasks = {completedTasks}></TaskCounter>
   </>
+  )
+}
+
+const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
+  <>
+    <p>{numberOfTasks} of {completedTasks} completed</p>
+  </>
+  
 )
 
-
-const Task =  ({item, onRemoveItem}) =>{
-  const [isClicked, setIsClicked] = useState(false)
+const Task =  ({item, onRemoveItem, onTaskCheck}) =>{
+  const [isChecked, setIsChecked] = useState(false)
   const handleTaskCheck = ()=>{
-    setIsClicked(prev => !prev)
+    setIsChecked(prev => !prev)
+    {() => onTaskCheck(isChecked)}
   }
   return(
     <li className='task-li'>
@@ -42,13 +52,13 @@ const Task =  ({item, onRemoveItem}) =>{
         <input
           type='checkbox'
           id={`task-${item.id}`}
-          value={item.taskName}
-          checked={isClicked}
+          // value={item.taskName}
+          // checked={isChecked}
           onChange={handleTaskCheck}
         />
         <label
           htmlFor= {`task-${item.id}`}
-          style={ isClicked? {textDecoration: 'line-through'}: {textDecoration: 'none'}}>
+          style={ isChecked? {textDecoration: 'line-through'}: {textDecoration: 'none'}}>
             {item.taskName}
         </label>
       </div>
@@ -81,17 +91,23 @@ const App = () => {
     setInput('')
   }
 
-  // const [totalTasks, setTotalTasks] = useState(0)
-  // useEffect(()=>{
-  //   setTotalTasks(todoList.length())
-  // },[todoList])
-
   const handleRemoveItem = (item)=> {
     const filteredTodoList = todoList.filter((task) => task.id !== item.id)
     setTodoList(filteredTodoList)
   }
   
+  const [totalTasks, setTotalTasks] = useState(0)
+  useEffect(()=>{
+    setTotalTasks(todoList.length())
+  },[todoList])
 
+  const [tasksCompleted, setTasksCompleted] = useState(0)
+  const handleTaskComplete = (isChecked) =>{
+    if (isChecked) setTasksCompleted(prev => prev+1);
+    else setTasksCompleted(prev => prev-1)
+  }
+ 
+  
   return (
     <>
       <h1 className='primary-header'>Todo App</h1>
@@ -101,7 +117,13 @@ const App = () => {
         onTaskSubmit={handleTaskSubmit}
       ></TaskInput>
 
-      <List list = {todoList} onRemoveItem = {handleRemoveItem}></List>
+      <List 
+        list = {todoList} 
+        onRemoveItem = {handleRemoveItem} 
+        numberOfTasks = {totalTasks} 
+        completedTasks = {tasksCompleted} 
+        onTaskCheck = {handleTaskComplete}
+      ></List>
     </>
   )
 }
