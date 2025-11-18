@@ -18,13 +18,13 @@ const TaskInput = ({ onTaskSubmit, input, onInputChange }) =>(
   </form>
 );
 
-const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskCheck}) =>{
+const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskComplete}) =>{
 
   return(
   <>
     <ul>
       {list.map((item) =>
-        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onTaskCheck= {onTaskCheck} ></Task>
+        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onTaskComplete= {onTaskComplete} ></Task>
       )}
     </ul>
 
@@ -35,16 +35,16 @@ const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskCheck}) 
 
 const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
   <>
-    <p>{numberOfTasks} of {completedTasks} completed</p>
+    <p>{completedTasks} of {numberOfTasks} completed</p>
   </>
   
 )
 
-const Task =  ({item, onRemoveItem, onTaskCheck}) =>{
+const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
   const [isChecked, setIsChecked] = useState(false)
   const handleTaskCheck = ()=>{
     setIsChecked(prev => !prev)
-    {() => onTaskCheck(isChecked)}
+    {() => onTaskComplete(isChecked)}
   }
   return(
     <li className='task-li'>
@@ -52,8 +52,7 @@ const Task =  ({item, onRemoveItem, onTaskCheck}) =>{
         <input
           type='checkbox'
           id={`task-${item.id}`}
-          // value={item.taskName}
-          // checked={isChecked}
+          value={item.taskName}
           onChange={handleTaskCheck}
         />
         <label
@@ -98,7 +97,7 @@ const App = () => {
   
   const [totalTasks, setTotalTasks] = useState(0)
   useEffect(()=>{
-    setTotalTasks(todoList.length())
+    setTotalTasks(todoList.length)
   },[todoList])
 
   const [tasksCompleted, setTasksCompleted] = useState(0)
@@ -122,7 +121,7 @@ const App = () => {
         onRemoveItem = {handleRemoveItem} 
         numberOfTasks = {totalTasks} 
         completedTasks = {tasksCompleted} 
-        onTaskCheck = {handleTaskComplete}
+        onTaskComplete = {handleTaskComplete}
       ></List>
     </>
   )
