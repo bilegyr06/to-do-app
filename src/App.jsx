@@ -43,9 +43,15 @@ const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
 const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
   const [isChecked, setIsChecked] = useState(false)
   const handleTaskCheck = ()=>{
-    setIsChecked(prev => !prev)
-    {() => onTaskComplete(isChecked)}
+    setIsChecked(prev =>{
+      const newChecked = !prev
+      onTaskComplete(newChecked)
+      
+      return newChecked
+    })
+    
   }
+  console.log(`task state: ${isChecked}`)
   return(
     <li className='task-li'>
       <div>
@@ -53,6 +59,7 @@ const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
           type='checkbox'
           id={`task-${item.id}`}
           value={item.taskName}
+          checked = {isChecked}
           onChange={handleTaskCheck}
         />
         <label
@@ -95,17 +102,13 @@ const App = () => {
     setTodoList(filteredTodoList)
   }
   
-  const [totalTasks, setTotalTasks] = useState(0)
-  useEffect(()=>{
-    setTotalTasks(todoList.length)
-  },[todoList])
 
   const [tasksCompleted, setTasksCompleted] = useState(0)
   const handleTaskComplete = (isChecked) =>{
     if (isChecked) setTasksCompleted(prev => prev+1);
-    else setTasksCompleted(prev => prev-1)
+    else setTasksCompleted(prev => prev - 1)
   }
- 
+  console.log(`the completed task: ${tasksCompleted}`)
   
   return (
     <>
@@ -119,7 +122,7 @@ const App = () => {
       <List 
         list = {todoList} 
         onRemoveItem = {handleRemoveItem} 
-        numberOfTasks = {totalTasks} 
+        numberOfTasks = {todoList.length} 
         completedTasks = {tasksCompleted} 
         onTaskComplete = {handleTaskComplete}
       ></List>

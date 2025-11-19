@@ -14,4 +14,3 @@ A regular to do list app that allows the adding and removing of tasks to a to do
 - A counter that shows that number of task set
 - CSS mehn.
 - Moving completed task to another section
-- Text wrapping long task text
