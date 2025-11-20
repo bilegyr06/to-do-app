@@ -18,13 +18,13 @@ const TaskInput = ({ onTaskSubmit, input, onInputChange }) =>(
   </form>
 );
 
-const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskComplete}) =>{
+const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onToggleComplete}) =>{
 
   return(
   <>
     <ul>
       {list.map((item) =>
-        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onTaskComplete= {onTaskComplete} ></Task>
+        <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onToggleComplete= {onToggleComplete} ></Task>
       )}
     </ul>
 
@@ -33,25 +33,11 @@ const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onTaskComplete
   )
 }
 
-const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
-  <>
-    <p>{completedTasks} of {numberOfTasks} completed</p>
-  </>
-  
-)
-
-const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
-  const [isChecked, setIsChecked] = useState(false)
+const Task =  ({item, onRemoveItem, onToggleComplete}) =>{
   const handleTaskCheck = ()=>{
-    setIsChecked(prev =>{
-      const newChecked = !prev
-      onTaskComplete(newChecked)
-      
-      return newChecked
-    })
-    
+    onToggleComplete(item.id)
   }
-  console.log(`task state: ${isChecked}`)
+  console.log(`task state: ${item.isCompleted}`)
   return(
     <li className='task-li'>
       <div>
@@ -59,12 +45,12 @@ const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
           type='checkbox'
           id={`task-${item.id}`}
           value={item.taskName}
-          checked = {isChecked}
+          checked = {item.isCompleted}
           onChange={handleTaskCheck}
         />
         <label
           htmlFor= {`task-${item.id}`}
-          style={ isChecked? {textDecoration: 'line-through'}: {textDecoration: 'none'}}>
+          style={ item.isCompleted ? {textDecoration: 'line-through'}: {textDecoration: 'none'}}>
             {item.taskName}
         </label>
       </div>
@@ -75,9 +61,16 @@ const Task =  ({item, onRemoveItem, onTaskComplete}) =>{
   )
 }
 
+const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
+  <>
+    {numberOfTasks ? (<p className = 'task-counter'>{completedTasks} of {numberOfTasks} completed</p>)
+     : (<p className='task-counter'>Start adding tasks</p>)}
+  </>
+  
+)
+
 
 const App = () => {
-  console.log('App running')
   const [todoList, setTodoList] = useState([])
 
   const [input, setInput] = useState('')
@@ -90,7 +83,8 @@ const App = () => {
 
     setTodoList([{ 
       taskName: input,
-      id: Date.now()
+      id: Date.now(),
+      isCompleted: false
     },...todoList])
 
     // clear the controlled input
@@ -102,14 +96,17 @@ const App = () => {
     setTodoList(filteredTodoList)
   }
   
-
-  const [tasksCompleted, setTasksCompleted] = useState(0)
-  const handleTaskComplete = (isChecked) =>{
-    if (isChecked) setTasksCompleted(prev => prev+1);
-    else setTasksCompleted(prev => prev - 1)
+  const handleToggleComplete = (id) =>{ //issue fixed: using the => with the {}
+    setTodoList(prevList =>             // was not returning the value computed in so it was removed
+      prevList.map(task =>
+        task.id === id ? {...task, isCompleted: !task.isCompleted} : task
+      )
+    )
   }
-  console.log(`the completed task: ${tasksCompleted}`)
-  
+
+  const totalTasks = todoList.length;
+  const tasksCompleted = todoList.filter(task => task.isCompleted).length;
+
   return (
     <>
       <h1 className='primary-header'>Todo App</h1>
@@ -122,9 +119,9 @@ const App = () => {
       <List 
         list = {todoList} 
         onRemoveItem = {handleRemoveItem} 
-        numberOfTasks = {todoList.length} 
+        numberOfTasks = {totalTasks} 
         completedTasks = {tasksCompleted} 
-        onTaskComplete = {handleTaskComplete}
+        onToggleComplete={handleToggleComplete}
       ></List>
     </>
   )
