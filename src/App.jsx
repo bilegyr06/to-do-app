@@ -69,13 +69,22 @@ const TaskCounter = ({ numberOfTasks, completedTasks }) =>(
   
 )
 
+const useStorageState = (key, initialState) => {
+  const [list, setList] = useState(JSON.parse(localStorage.getItem(key)) || initialState)
+
+  useEffect(() => {
+   localStorage.setItem(key, JSON.stringify(list))
+  }, [list, key])
+
+  return [list, setList]
+}
 
 const App = () => {
-  const [todoList, setTodoList] = useState([])
+  const [todoList, setTodoList] = useStorageState('todoList', [])
 
   const [input, setInput] = useState('')
   const handleInputChange  = (event) => {
-    setInput(event.target.value)
+    event.target.value !== ' ' ? setInput(event.target.value): ''
   }
 
   const handleTaskSubmit = (event)=>{
@@ -96,6 +105,7 @@ const App = () => {
     setTodoList(filteredTodoList)
   }
   
+
   const handleToggleComplete = (id) =>{ //issue fixed: using the => with the {}
     setTodoList(prevList =>             // was not returning the value computed in so it was removed
       prevList.map(task =>

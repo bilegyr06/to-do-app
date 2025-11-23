@@ -19,10 +19,10 @@
 
 body {
   display: grid;
-  min-height: 100dvh;
+  min-height: 30dvh;
   place-content: center;
   align-content: center;
-  margin: 0;
+  margin:14.5em 0;
   padding: 0;
 }
 

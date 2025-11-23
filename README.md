@@ -11,6 +11,6 @@ A regular to do list app that allows the adding and removing of tasks to a to do
 - Not clean code
 
 ## What else to implement
-- CSS mehn.
 - a light and dark mode button
 - Moving completed task to another section
+- save tasks to local storage (use case wgen completed to clear all tasks)
