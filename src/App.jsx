@@ -18,7 +18,7 @@ const TaskInput = ({ onTaskSubmit, input, onInputChange }) =>(
   </form>
 );
 
-const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onToggleComplete}) =>{
+const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onToggleComplete, onAllComplete}) =>{
 
   return(
   <>
@@ -27,6 +27,8 @@ const List = ({list, onRemoveItem, completedTasks, numberOfTasks, onToggleComple
         <Task key = {item.id} item = {item} onRemoveItem = {onRemoveItem} onToggleComplete= {onToggleComplete} ></Task>
       )}
     </ul>
+
+    {(numberOfTasks === completedTasks && list.length !== 0) ?(<div className='clear-btn-container'><button onClick={onAllComplete}>Clear tasks</button></div>) : ''}
 
     <TaskCounter numberOfTasks = {numberOfTasks} completedTasks = {completedTasks}></TaskCounter>
   </>
@@ -105,13 +107,16 @@ const App = () => {
     setTodoList(filteredTodoList)
   }
   
-
   const handleToggleComplete = (id) =>{ //issue fixed: using the => with the {}
     setTodoList(prevList =>             // was not returning the value computed in so it was removed
       prevList.map(task =>
         task.id === id ? {...task, isCompleted: !task.isCompleted} : task
       )
     )
+  }
+
+  const handleAllComplete = () => {
+    setTodoList([])
   }
 
   const totalTasks = todoList.length;
@@ -132,6 +137,7 @@ const App = () => {
         numberOfTasks = {totalTasks} 
         completedTasks = {tasksCompleted} 
         onToggleComplete={handleToggleComplete}
+        onAllComplete = {handleAllComplete}
       ></List>
     </>
   )
